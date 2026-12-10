@@ -40,16 +40,52 @@
 
 <div id="notification"></div>
 
+<div id="context-menu" class="context-menu" role="menu" aria-label="Page actions" aria-hidden="true">
+    <button class="context-menu-item" type="button" role="menuitem" data-context-action="reload">
+        <span class="context-menu-icon" aria-hidden="true">↻</span>
+        <span>Refresh page</span>
+    </button>
+    <div class="context-menu-divider" role="separator"></div>
+    <button class="context-menu-item" type="button" role="menuitem" data-context-action="start">
+        <span class="context-menu-icon" aria-hidden="true">⊞</span>
+        <span data-context-label>Open Start menu</span>
+    </button>
+    <button class="context-menu-item" type="button" role="menuitem" data-context-action="desktop">
+        <span class="context-menu-icon" aria-hidden="true">▱</span>
+        <span>Show desktop</span>
+    </button>
+    <div class="context-menu-divider" role="separator"></div>
+    <button class="context-menu-item" type="button" role="menuitem" data-context-action="inspect">
+        <span class="context-menu-icon" aria-hidden="true">⌕</span>
+        <span>Inspect element</span>
+    </button>
+</div>
+
 <div class="taskbar">
     <div class="taskbar-items">
         <div class="taskbar-item" id="start-button">
             <span style="font-size: 18px;">🌍</span>
         </div>
-        <div class="taskbar-item" data-window="socials-window">Socials</div>
-        <div class="taskbar-item" data-window="setup-window">My Setup</div>
-        <div class="taskbar-item" data-window="camera-window">Cameras</div>
-        <div class="taskbar-item" data-window="tts-window">TTS</div>
-        <div class="taskbar-item" data-window="contact-window">Contact</div>
+        <div class="taskbar-item" data-window="socials-window">
+            Socials
+            <button class="taskbar-close-button" type="button" aria-label="Close Socials">×</button>
+        </div>
+        <div class="taskbar-item" data-window="setup-window">
+            My Setup
+            <button class="taskbar-close-button" type="button" aria-label="Close My Setup">×</button>
+        </div>
+        <div class="taskbar-item" data-window="camera-window">
+            Cameras
+            <button class="taskbar-close-button" type="button" aria-label="Close Cameras">×</button>
+        </div>
+        <div class="taskbar-item" data-window="tts-window">
+            TTS
+            <button class="taskbar-close-button" type="button" aria-label="Close TTS">×</button>
+        </div>
+        <div class="taskbar-item" data-window="contact-window">
+            Contact
+            <button class="taskbar-close-button" type="button" aria-label="Close Contact">×</button>
+        </div>
     </div>
     <div class="taskbar-right">
         <div class="taskbar-clock">

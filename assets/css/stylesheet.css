@@ -485,6 +485,50 @@ a:hover {
     box-shadow: inset 0 -2px 0 var(--text-accent);
 }
 
+@media (min-width: 768px) {
+    .taskbar-close-button {
+        width: 16px;
+        height: 16px;
+        flex: 0 0 auto;
+        margin-left: 4px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        overflow: hidden;
+        border: 0;
+        border-radius: 3px;
+        background: transparent;
+        color: var(--text-white);
+        font: inherit;
+        line-height: 1;
+        cursor: var(--cursor-pointer);
+    }
+
+    .taskbar-close-button:hover,
+    .taskbar-close-button:focus-visible {
+        background: #c42b3a;
+        color: #fff;
+    }
+}
+
+@media (min-width: 768px) and (hover: hover) {
+    .taskbar-close-button {
+        width: 0;
+        margin-left: 0;
+        opacity: 0;
+        transition: width 0.2s ease, margin-left 0.2s ease, opacity 0.2s ease;
+    }
+
+    .taskbar-item.active:hover .taskbar-close-button,
+    .taskbar-item.active:focus-within .taskbar-close-button {
+        width: 16px;
+        margin-left: 4px;
+        opacity: 1;
+    }
+}
+
 .start-menu {
     position: fixed;
     bottom: 40px;
@@ -494,15 +538,30 @@ a:hover {
     border: 1px solid var(--border-primary);
     border-radius: 8px 8px 0 0;
     margin-left: 8px;
-    display: none;
     padding: 12px;
     z-index: 9998;
-    animation: slideUp 0.2s ease-out;
+    /* zamkniete: schowane za linia paska zadan */
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(100%);
+    clip-path: inset(-40px -40px 100% -40px);
+    transition: transform 0.17s cubic-bezier(0.7, 0, 1, 0.5),
+                clip-path 0.17s cubic-bezier(0.7, 0, 1, 0.5),
+                opacity 0.17s ease-in,
+                visibility 0s linear 0.17s;
 }
 
 .start-menu.show {
-    display: block;
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(-40px -40px 0 -40px);
+    transition: transform 0.3s cubic-bezier(0.1, 0.9, 0.2, 1),
+                clip-path 0.3s cubic-bezier(0.1, 0.9, 0.2, 1),
+                opacity 0.15s ease-out,
+                visibility 0s;
 }
+
 
 .start-menu nav {
     display: flex;
@@ -660,17 +719,6 @@ a:hover {
     }
 }
 
-@keyframes slideUp {
-    from {
-        transform: translateY(20px);
-        opacity: 0;
-    }
-    to {
-        transform: translateY(0);
-        opacity: 1;
-    }
-}
-
 .content {
     margin-bottom: 100px;
 }
@@ -698,6 +746,94 @@ a:hover {
     pointer-events: none;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     border: 1px solid var(--border-primary);
+}
+
+.context-menu {
+    position: fixed;
+    z-index: 10001;
+    visibility: hidden;
+    opacity: 0;
+    transform: scale(0.98);
+    transition: opacity 0.12s ease, transform 0.12s ease, visibility 0s linear 0.12s;
+    min-width: min(220px, calc(100vw - 16px));
+    max-width: calc(100vw - 16px);
+    box-sizing: border-box;
+    padding: 6px;
+    border: 1px solid var(--border-primary);
+    border-radius: 8px;
+    background: var(--bg-secondary);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.context-menu.show {
+    visibility: visible;
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 0.15s ease-out, transform 0.28s cubic-bezier(0.1, 0.9, 0.2, 1), visibility 0s;
+}
+
+/* podswietlenie, ktore przesuwa sie miedzy pozycjami */
+.context-menu::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 6px;
+    right: 6px;
+    height: 36px;
+    border-radius: 5px;
+    background: var(--bg-hover);
+    opacity: 0;
+    transform: translateY(var(--highlight-y, 0px));
+    transition: transform 0.22s cubic-bezier(0.1, 0.9, 0.2, 1), opacity 0.12s;
+}
+
+.context-menu.highlighting::before {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .start-menu, .start-menu.show, .context-menu, .context-menu.show, .context-menu::before {
+        transition-duration: 1ms;
+        transition-delay: 0s;
+    }
+}
+
+.context-menu-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 36px;
+    padding: 7px 9px;
+    box-sizing: border-box;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: var(--cursor-pointer);
+}
+
+.context-menu-item:hover,
+.context-menu-item:focus-visible {
+    outline: none;
+    color: var(--text-white);
+}
+
+.context-menu-icon {
+    color: var(--text-accent);
+    font-size: 17px;
+    text-align: center;
+}
+
+.context-menu-divider {
+    height: 1px;
+    margin: 5px 4px;
+    background: var(--border-primary);
 }
 
 /*  ============================================= 

@@ -178,12 +178,20 @@ document.addEventListener("DOMContentLoaded", function () {
 		if (item.dataset.window) {
 			item.addEventListener("click", () => {
 				const windowId = item.dataset.window;
-				const window = document.getElementById(windowId);
-				if (window) {
-					toggleWindow(window);
-					updateTaskbarItem(item, window);
+				const windowElement = document.getElementById(windowId);
+				if (windowElement) {
+					toggleWindow(windowElement);
+					updateTaskbarItem(item, windowElement);
 				}
 			});
+			item.querySelector(".taskbar-close-button")?.addEventListener(
+				"click",
+				(event) => {
+					event.stopPropagation();
+					const windowElement = document.getElementById(item.dataset.window);
+					if (windowElement) closeWindow(windowElement);
+				},
+			);
 		}
 	});
 
@@ -410,6 +418,7 @@ function animateWindowClose(windowElement) {
 	if (!windowElement.classList.contains("show")) return;
 
 	windowElement.classList.add("closing");
+	syncTaskbarItem(windowElement);
 	const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches
 		? 1
 		: 180;
@@ -417,6 +426,7 @@ function animateWindowClose(windowElement) {
 		if (windowCloseTimers.get(windowElement) !== timer) return;
 		windowCloseTimers.delete(windowElement);
 		windowElement.classList.remove("show", "closing");
+		syncTaskbarItem(windowElement);
 	}, duration);
 	windowCloseTimers.set(windowElement, timer);
 }
@@ -475,7 +485,13 @@ function toggleWindow(window) {
 
 	if (window.classList.contains("closing")) {
 		cancelWindowClose(window);
+		if (isMobile) {
+			document.querySelectorAll(".window.show").forEach((openWindow) => {
+				if (openWindow !== window) closeWindow(openWindow);
+			});
+		}
 		focusWindow(window);
+		syncTaskbarItem(window);
 		return;
 	}
 
@@ -529,16 +545,14 @@ function toggleWindow(window) {
 
 		focusWindow(window);
 
-		const taskbarItem = document.querySelector(`[data-window="${window.id}"]`);
-		if (taskbarItem) {
-			taskbarItem.classList.add("active");
-		}
+		syncTaskbarItem(window);
 	} else {
 		if (parseInt(window.style.zIndex) < getHighestZIndex()) {
 			focusWindow(window);
 		} else {
 			minimizeWindow(window);
 		}
+		syncTaskbarItem(window);
 	}
 }
 
@@ -557,19 +571,13 @@ function lockCameras(win) {
 function minimizeWindow(window) {
 	lockCameras(window);
 	animateWindowClose(window);
-	const taskbarItem = document.querySelector(`[data-window="${window.id}"]`);
-	if (taskbarItem) {
-		taskbarItem.classList.remove("active");
-	}
+	syncTaskbarItem(window);
 }
 
 function closeWindow(window) {
 	lockCameras(window);
 	animateWindowClose(window);
-	const taskbarItem = document.querySelector(`[data-window="${window.id}"]`);
-	if (taskbarItem) {
-		taskbarItem.classList.remove("active");
-	}
+	syncTaskbarItem(window);
 }
 
 function getHighestZIndex() {
@@ -599,11 +607,17 @@ function focusWindow(window) {
 }
 
 function updateTaskbarItem(item, window) {
-	if (window.classList.contains("show")) {
-		item.classList.add("active");
-	} else {
-		item.classList.remove("active");
-	}
+	item.classList.toggle(
+		"active",
+		window.classList.contains("show") && !window.classList.contains("closing"),
+	);
+}
+
+function syncTaskbarItem(windowElement) {
+	const taskbarItem = document.querySelector(
+		`[data-window="${windowElement.id}"]`,
+	);
+	if (taskbarItem) updateTaskbarItem(taskbarItem, windowElement);
 }
 
 function keepOpenWindowsInViewport() {
@@ -726,18 +740,135 @@ function showCameraContent(cameras) {
 // =============================================
 
 window.onload = function () {
+	const contextMenu = document.getElementById("context-menu");
+
 	document.addEventListener(
 		"contextmenu",
-		function (e) {
-			e.preventDefault();
-			showNotification("Nuh Uh");
+		function (event) {
+			event.preventDefault();
+			if (!contextMenu) return;
+
+			const startMenuIsOpen = document
+				.querySelector(".start-menu")
+				?.classList.contains("show");
+			const startMenuLabel = contextMenu.querySelector(
+				'[data-context-action="start"] [data-context-label]',
+			);
+			if (startMenuLabel) {
+				startMenuLabel.textContent = startMenuIsOpen
+					? "Close Start menu"
+					: "Open Start menu";
+			}
+
+			// reset, zeby animacja odpalila sie od nowa w nowym miejscu
+			contextMenu.style.transition = "none";
+			contextMenu.classList.remove("show", "highlighting");
+			const menuWidth = contextMenu.offsetWidth;
+			const menuHeight = contextMenu.offsetHeight;
+			contextMenu.style.left = `${Math.max(
+				8,
+				Math.min(event.clientX, window.innerWidth - menuWidth - 8),
+			)}px`;
+			contextMenu.style.top = `${Math.max(
+				8,
+				Math.min(event.clientY, window.innerHeight - menuHeight - 8),
+			)}px`;
+			// menu rosnie od strony kursora
+			contextMenu.style.transformOrigin = `${event.clientX - parseFloat(contextMenu.style.left)}px ${event.clientY - parseFloat(contextMenu.style.top)}px`;
+			contextMenu.offsetWidth; // wymusza przeliczenie stylow
+			contextMenu.style.transition = "";
+			contextMenu.classList.add("show");
+			contextMenu.setAttribute("aria-hidden", "false");
+			contextMenu
+				.querySelector("[data-context-action]")
+				?.focus({ preventScroll: true });
 		},
 		false,
 	);
 
+	function highlightItem(item) {
+		contextMenu.style.setProperty("--highlight-y", `${item.offsetTop}px`);
+		contextMenu.classList.add("highlighting");
+	}
+
+	function closeContextMenu() {
+		if (!contextMenu) return;
+		contextMenu.classList.remove("show");
+		contextMenu.setAttribute("aria-hidden", "true");
+	}
+
+	if (contextMenu) {
+		document.addEventListener("pointerdown", (event) => {
+			if (!contextMenu.contains(event.target)) closeContextMenu();
+		});
+
+		contextMenu.addEventListener("pointermove", (event) => {
+			const item = event.target.closest(".context-menu-item");
+			if (!item) return;
+			item.focus({ preventScroll: true });
+			highlightItem(item);
+		});
+		contextMenu.addEventListener("pointerleave", () => {
+			contextMenu.classList.remove("highlighting");
+		});
+
+		window.addEventListener("resize", closeContextMenu);
+		window.addEventListener("scroll", closeContextMenu, true);
+
+		contextMenu
+			.querySelectorAll("[data-context-action]")
+			.forEach((item) => {
+				item.addEventListener("click", (event) => {
+					event.stopPropagation();
+					const action = item.dataset.contextAction;
+					closeContextMenu();
+
+					if (action === "reload") {
+						window.location.reload();
+					} else if (action === "start") {
+						document.querySelector(".start-menu")?.classList.toggle("show");
+					} else if (action === "desktop") {
+						document.querySelector(".show-desktop-button")?.click();
+					} else if (action === "inspect") {
+						showNotification("Nuh Uh");
+					}
+				});
+			});
+	}
+
 	document.addEventListener(
 		"keydown",
 		function (e) {
+			if (e.key === "Escape") closeContextMenu();
+			if (contextMenu?.classList.contains("show")) {
+				const menuItems = Array.from(
+					contextMenu.querySelectorAll("[data-context-action]"),
+				);
+				if (menuItems.length > 0) {
+					const currentIndex = menuItems.indexOf(document.activeElement);
+					let nextIndex = currentIndex;
+
+					if (e.key === "ArrowDown") {
+						nextIndex =
+							currentIndex < 0 ? 0 : (currentIndex + 1) % menuItems.length;
+					}
+					if (e.key === "ArrowUp") {
+						nextIndex =
+							currentIndex < 0
+								? menuItems.length - 1
+								: (currentIndex - 1 + menuItems.length) % menuItems.length;
+					}
+					if (e.key === "Home") nextIndex = 0;
+					if (e.key === "End") nextIndex = menuItems.length - 1;
+
+					if (nextIndex !== currentIndex) {
+						e.preventDefault();
+						menuItems[nextIndex].focus();
+						highlightItem(menuItems[nextIndex]);
+					}
+				}
+			}
+
 			const key = e.key.toUpperCase();
 			// Ctrl + Shift + I (Developer Tools)
 			if (e.ctrlKey && e.shiftKey && key === "I") {
