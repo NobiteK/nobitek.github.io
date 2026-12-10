@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+    <title>NobiteK</title>
+    <meta charset="UTF-8">
+    <meta name="description" content="💀">
+    <meta name="keywords" content="nobitek, nobiteek, norbitek">
+    <meta name="author" content="NobiteK">
+    <meta name="twitter:card" content="summary">
+    <meta name="darkreader-lock">
+    <meta name="color-scheme" content="only dark">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#5d35b2">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://nobitek.github.io/assets/Images/Icon.png">
+    <meta property="og:title" content="NobiteK">
+    <meta property="og:description" content="💀">
+    <meta itemprop="name" content="NobiteK">
+    <meta itemprop="description" content="💀">
+    <meta itemprop="image" content="/assets/Images/Icon.png">
+    <link rel="shortcut icon" href="/assets/Images/Icon.png" type="image/x-icon">
+    <link rel="stylesheet" href="/assets/css/stylesheet.css">
+</head>
+
+<div id="preloader">
+    <div class="loader">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+</div>
+
+<body>
+<noscript>
+    <div id="js-warning">Please enable Javascript.</div>
+</noscript>
+
+<div class="moon-wallpaper"></div>
+
+<div id="notification"></div>
+
+<div class="taskbar">
+    <div class="taskbar-items">
+        <div class="taskbar-item" id="start-button">
+            <span style="font-size: 18px;">🌍</span>
+        </div>
+        <div class="taskbar-item" data-window="socials-window">Socials</div>
+        <div class="taskbar-item" data-window="setup-window">My Setup</div>
+        <div class="taskbar-item" data-window="camera-window">Cameras</div>
+        <div class="taskbar-item" data-window="tts-window">TTS</div>
+        <div class="taskbar-item" data-window="contact-window">Contact</div>
+    </div>
+    <div class="taskbar-right">
+        <div class="taskbar-clock">
+            <span id="time">00:00</span>
+            <span id="date">01.01.2067</span>
+        </div>
+        <button class="show-desktop-button" type="button" aria-label="Show desktop" title="Show desktop"></button>
+    </div>
+</div>
+
+<div class="start-menu">
+    <nav>
+        <li><a href="/">Home</a></li>
+        <li><button class="start-menu-exit" id="start-menu-exit" type="button">Exit</button></li>
+    </nav>
+</div>
+
+<dialog class="exit-dialog" id="exit-confirm-dialog" aria-labelledby="exit-dialog-title">
+    <h2 id="exit-dialog-title">Exit NobiteK?</h2>
+    <p>Are you sure you want to leave this page?</p>
+    <div class="exit-dialog-actions">
+        <button class="exit-cancel" id="exit-cancel" type="button">Cancel</button>
+        <button class="exit-confirm" id="exit-confirm" type="button">Exit</button>
+    </div>
+</dialog>
+
+<div class="shutdown-screen" id="shutdown-screen" aria-hidden="true">
+    <div class="shutdown-message">Shutting down...</div>
+</div>
+
+<div id="socials-window" class="window">
+    <div class="window-header">
+        <div class="window-title">Socials</div>
+        <div class="window-controls">
+            <button class="window-button close-button">×</button>
+        </div>
+    </div>
+    <div class="window-content">
+        <div class="content" style="text-align: center;">
+            <p style="font-size:65px; font-weight: 900;">NOBITEK</p>
+            <a class="button discord" href="https://discord.gg/ffsg7YY">Discord</a>
+            <a class="button instagram" href="https://www.instagram.com/nobiteek">Instagram</a><br>
+            <a class="button youtube" href="https://www.youtube.com/nobitek?view_as=subscriber">YouTube</a>
+            <a class="button steam" href="https://steamcommunity.com/id/bt6">Steam</a><br>
+            <a class="button spotify" href="https://open.spotify.com/user/ba76194ykignbenpxrnoceylm">Spotify</a>
+            <a class="button twitch" href="https://www.twitch.tv/nobiteek">Twitch</a>
+        </div>
+    </div>
+</div>
+
+<div id="setup-window" class="window">
+    <div class="window-header">
+        <div class="window-title">My Setup</div>
+        <div class="window-controls">
+            <button class="window-button close-button">×</button>
+        </div>
+    </div>
+    <div class="window-content">
+        <ul></ul>
+    </div>
+</div>
+
+<div id="camera-window" class="window">
+    <div class="window-header">
+        <div class="window-title">Cameras</div>
+        <div class="window-controls">
+            <button class="window-button close-button">×</button>
+        </div>
+    </div>
+    <div class="window-content">
+        <div class="camera-auth" id="camera-auth">
+            <input type="password" placeholder="Enter password" id="camera-password" class="camera-password">
+            <div class="camera-error" id="camera-error"></div>
+        </div>
+        <div class="camera-content" id="camera-content" style="display: none;">
+        </div>
+    </div>
+</div>
+
+<div id="tts-window" class="window">
+    <div class="window-header">
+        <div class="window-title">TTS Reader</div>
+        <div class="window-controls">
+            <button class="window-button close-button">×</button>
+        </div>
+    </div>
+    <div class="window-content">
+        <div class="tts-card">
+            <div class="tts-controls">
+                <button id="playBtn" class="tts-btn tts-btn-primary" title="Play">Play</button>
+                <button id="pauseBtn" class="tts-btn tts-btn-secondary" title="Pause" disabled>Pause</button>
+                <button id="stopBtn" class="tts-btn tts-btn-secondary" title="Stop" disabled>Stop</button>
+            </div>
+
+            <div class="tts-settings">
+                <div class="tts-setting-row">
+                    <label for="voice">Voice:</label>
+                    <select id="voice" class="tts-select"></select>
+                </div>
+                <div class="tts-setting-row">
+                    <label for="rate">Speed:</label>
+                    <input type="range" id="rate" class="tts-slider" min="0.5" max="2" value="1" step="0.1">
+                    <span id="rateValue" class="tts-value">1.0</span>
+                </div>
+                <div class="tts-setting-row">
+                    <label for="volume">Volume:</label>
+                    <input type="range" id="volume" class="tts-slider" min="0" max="1" value="1" step="0.1">
+                    <span id="volumeValue" class="tts-value">1.0</span>
+                </div>
+                <div class="tts-setting-row">
+                    <div class="tts-checkbox-container">
+                        <input type="checkbox" id="infiniteRepeat" class="tts-checkbox">
+                        <label for="infiniteRepeat">Infinite Repeat</label>
+                    </div>
+                </div>
+                <div class="tts-setting-row">
+                    <div class="tts-checkbox-container">
+                        <input type="checkbox" id="wakeLockToggle" class="tts-checkbox">
+                        <label for="wakeLockToggle">Keep Screen On</label>
+                    </div>
+                </div>
+            </div>
+
+            <textarea id="textInput" class="tts-textarea" placeholder="Enter the text you want to convert to speech here..."></textarea>
+            <div class="tts-status" id="status">Ready to speak</div>
+        </div>
+    </div>
+</div>
+
+<div id="contact-window" class="window">
+    <div class="window-header">
+        <div class="window-title">Contact</div>
+        <div class="window-controls">
+            <button class="window-button close-button">×</button>
+        </div>
+    </div>
+    <div class="window-content">
+        <div class="contact-card">
+            <div class="contact-field">
+                <label for="contact-name">Your name</label>
+                <input type="text" id="contact-name" class="contact-input" placeholder="How should I call you?" maxlength="50" autocomplete="name">
+            </div>
+            <div class="contact-field">
+                <label for="contact-message">Message</label>
+                <textarea id="contact-message" class="contact-textarea" placeholder="Write your message here..." maxlength="1000"></textarea>
+                <div class="contact-message-meta">
+                    <span>Up to 1000 characters</span>
+                    <span id="contact-counter">0 / 1000</span>
+                </div>
+            </div>
+            <button id="contact-send" class="tts-btn tts-btn-primary contact-send-btn">
+                <span>Send message</span>
+                <span aria-hidden="true">→</span>
+            </button>
+            <div class="contact-status" id="contact-status" role="status" aria-live="polite"></div>
+        </div>
+    </div>
+</div>
+
+</body>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
+    <script src="/assets/js/scripts.js"></script>
+</html>

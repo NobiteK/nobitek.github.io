@@ -1,0 +1,202 @@
+{
+  "specs": [
+    { "section": "PC Components" },
+    {
+      "category": "CPU",
+      "name": "AMD Ryzen 7 5800XT",
+      "price": 1200.00,
+      "tooltipLabel": "(OC)",
+      "tooltip": "[#c084fc]Precision Boost Overdrive[/]\n[#d8b4fe]Scalar:[/] 1X\n[#d8b4fe]Boost Override:[/] +100MHz\n[#d8b4fe]Fmax Enhancer:[/] OFF\n[#d8b4fe]Limits:[/] PPT 140 · TDC 100 · EDC 160\n\n[#c084fc]Curve Optimizer (per-core)[/]\n[#d8b4fe]Core 0:[/] -24\n[#d8b4fe]Core 1:[/] -15\n[#d8b4fe]Core 2:[/] -24\n[#d8b4fe]Core 3:[/] -20\n[#d8b4fe]Core 4:[/] -24\n[#d8b4fe]Core 5:[/] -24\n[#d8b4fe]Core 6:[/] -24\n[#d8b4fe]Core 7:[/] -24\n\n[#c084fc]Cinebench R23:[/] [#4ade80]15,331pts[/]\n[#c084fc]Cinebench 2024:[/] [#4ade80]851pts[/]\n[#c084fc]Cinebench 2026:[/] [#4ade80]3,453pts[/]\n\n[#c084fc]3DMark Time Spy:[/]\n[#4ade80]10,103 Legendary\nCPU: 11,477\nGPU: 9,894[/]"
+    },
+    {
+      "category": "GPU",
+      "name": "Gigabyte GeForce RTX 3060 Vision OC 12GB",
+      "price": 1500.00,
+      "tooltipLabel": "(OC)",
+      "tooltip": "[#c084fc]MSI Afterburner[/]\n[#d8b4fe]Core:[/] +170MHz\n[#d8b4fe]Memory:[/] +1100MHz\n\n[#c084fc]3DMark Time Spy:[/]\n[#4ade80]10,103 Legendary\nCPU: 11,477\nGPU: 9,894[/]"
+    },
+    {
+      "category": "RAM",
+      "name": "Kingston FURY Beast RGB 32GB (2x16GB) 3200MHz DDR4",
+      "price": 1200.00,
+      "tooltipLabel": "(OC)",
+      "tooltip": "[#d8b4fe]Frequency:[/] 3600MHz\n[#d8b4fe]FCLK:[/] 1800MHz\n[#d8b4fe]Timings:[/] 16-19-19-19-38-57\n[#d8b4fe]Voltage:[/] 1.38V"
+    },
+    {
+      "category": "MOBO",
+      "name": "ASUS Prime B450-PLUS",
+      "price": 400.00,
+      "tooltipLabel": "(BIOS Settings)",
+      "tooltip": "[#d8b4fe]LED Lighting:[/] OFF\n[#d8b4fe]Power Delivery on S5:[/] ON\n[#d8b4fe]Resize BAR:[/] ON\n[#d8b4fe]Secure Boot:[/] UEFI\n\n[#c084fc]AMD CBS[/]\n[#d8b4fe]CPPC & Preferred Cores:[/] ON\n[#d8b4fe]Global C-State Control:[/] ON"
+    },
+    {
+      "category": "PSU",
+      "name": "Corsair SF850 80+ Platinum (850W SFX)",
+      "price": 800.00
+    },
+    {
+      "category": "SSD",
+      "name": "Kingston NV2 M.2 NVMe 1TB",
+      "extra": "be quiet! MC1",
+      "price": 400.00,
+      "subItems": [
+        {
+          "name": "Samsung 870 QVO 1TB",
+          "price": 700.00
+        }
+      ]
+    },
+    {
+      "category": "Cooler",
+      "name": "Deepcool AK400 WH + Arctic MX-7",
+      "price": 200.00
+    },
+    {
+      "category": "Fans",
+      "name": "ARCTIC P12 Max White x3, ARCTIC P12 Pro White x4",
+      "extra": "ARCTIC Case Fan Hub",
+      "price": 310.00,
+      "tooltipLabel": "(Curve)",
+      "tooltip": "[#c084fc]CPU FAN (BIOS)[/]\n[#d8b4fe]Upper:[/] 85°C → 80%\n[#d8b4fe]Mid:[/] 70°C → 55%\n[#d8b4fe]Lower:[/] 45°C → 25%\n\n[#c084fc]CHA2 FANS (BIOS)[/]\n[#d8b4fe]Upper:[/] 80°C → 20%\n[#d8b4fe]Mid:[/] 70°C → 20%\n[#d8b4fe]Lower:[/] 40°C → 20%\n\n[#c084fc]CHA2 FANS (Fan Control)[/]\n[#d8b4fe]1st:[/] 79.9°C → 11%\n[#d8b4fe]2nd:[/] 80°C → 22%\n[#d8b4fe]3rd:[/] 89.9°C → 22%\n[#d8b4fe]4th:[/] 90°C → 33%\n\n[#c084fc]GPU FAN (Afterburner)[/]\n[#d8b4fe]Upper:[/] 85°C → 80%\n[#d8b4fe]Mid:[/] 50°C → 33%\n[#d8b4fe]Lower:[/] 49°C → 0%"
+    },
+    {
+      "category": "Case",
+      "name": "Lian Li O11 Dynamic Mini Snow Edition",
+      "price": 500.00
+    },
+    {
+      "category": "Custom Cables",
+      "name": "EZDIY-FAB White Sleeved Cables",
+      "price": 120.00
+    },
+    { "section": "Gaming Gear" },
+    {
+      "category": "Mouse",
+      "name": "Logitech G Pro X Superlight White",
+      "extra": "<a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://aliexpress.com/item/1005005617841428.html\">Ultraglide Silence Skates</a>",
+      "price": 500.00,
+      "tooltipLabel": "(Settings)",
+      "tooltip": "[#d8b4fe]Weight:[/] 58g\n[#d8b4fe]DPI:[/] 800\n[#d8b4fe]Polling Rate:[/] 1000Hz"
+    },
+    {
+      "category": "Mousepad",
+      "name": "X-Raypad Aqua Control Plus Wave Series Storm 900x400x4mm",
+      "price": 120.00
+    },
+    { "section": "Keyboard & Monitors" },
+    {
+      "category": "Keyboard",
+      "subItems": [
+        {
+          "name": "Base - Zuoya GMK67 White Wireless",
+          "extra": "3 Layer Tape Mod",
+          "price": 180.00
+        },
+        {
+          "name": "Switches - KTT Kang White V3",
+          "extra": "Krytox 205g0",
+          "price": 80.00
+        },
+        {
+          "name": "Stabilizers - DUROCK Plate Mounted V3 CS 4x2u 1x6.25u",
+          "extra": "Krytox 205g0 & Band-aid Mod",
+          "price": 30.00
+        },
+        {
+          "name": "Keycaps - <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://aliexpress.com/item/1005006086600608.html\">XVX Jelly White</a>",
+          "price": 80.00
+        }
+      ]
+    },
+    {
+      "category": "Monitors",
+      "subItems": [
+        {
+          "name": "AOC 24G4HRE 23,8\" 200Hz",
+          "price": 500.00,
+          "tooltipLabel": "(Settings)",
+          "tooltip": "[#d8b4fe]Brightness:[/] 100\n[#d8b4fe]Contrast:[/] 50\n[#d8b4fe]Gamma:[/] 2.4\n[#d8b4fe]RGB:[/] 45 / 44 / 55\n[#d8b4fe]Game Color:[/] 8\n[#d8b4fe]Overdrive:[/] Fast"
+        },
+        {
+          "name": "Acer Nitro VG240Ybmiix 23,8\" 75Hz",
+          "price": 500.00,
+          "tooltipLabel": "(Settings)",
+          "tooltip": "[#d8b4fe]Brightness:[/] 100\n[#d8b4fe]Contrast:[/] 50\n[#d8b4fe]Black Boost:[/] 0\n[#d8b4fe]Gamma:[/] 1.8\n[#d8b4fe]RGB:[/] 50 / 45 / 40"
+        },
+        {
+          "name": "LG 24MP60G-B 23,8\" 75Hz",
+          "price": 500.00,
+          "tooltipLabel": "(Settings)",
+          "tooltip": "[#d8b4fe]Brightness:[/] 100\n[#d8b4fe]Contrast:[/] 70\n[#d8b4fe]Black Control:[/] 50\n[#d8b4fe]Gamma:[/] Mode 3\n[#d8b4fe]RGB:[/] 50 / 40 / 56"
+        }
+      ]
+    },
+    { "section": "TV & Ambient Lighting" },
+    {
+      "category": "TV",
+      "name": "Samsung UE55KU6670",
+      "price": 800.00,
+      "tooltipLabel": "(Settings)",
+      "tooltip": "[#c084fc]Picture[/]\n[#d8b4fe]Picture Mode:[/] Movie\n[#d8b4fe]Sports / Game / HDR+ Mode:[/] Off\n[#d8b4fe]Backlight:[/] 15\n[#d8b4fe]Brightness:[/] 45\n[#d8b4fe]Contrast:[/] 100\n[#d8b4fe]Sharpness:[/] 0\n[#d8b4fe]Color:[/] 50\n[#d8b4fe]Digital Clean View:[/] Off\n[#d8b4fe]Auto Motion Plus:[/] Off\n[#d8b4fe]Gamma:[/] -1\n[#d8b4fe]Color Space:[/] Custom\nRed: R 37 / G 3 / B 3\nGreen: R 0 / G 47 / B 7\nBlue: R 0 / G 3 / B 87\nYellow: R 51 / G 50 / B 5\nCyan: R 0 / G 50 / B 52\nMagenta: R 43 / G 4 / B 43"
+    },
+    {
+      "category": "Home Cinema",
+      "name": "LG BH6520T",
+      "price": 400.00,
+      "tooltipLabel": "(Settings)",
+      "tooltip": "[#d8b4fe]Connection:[/] Optical audio from TV\n[#d8b4fe]Digital Output:[/] Bitstream (Dolby Digital / DTS)\n\n[#c084fc]Speaker Levels (room setup)[/]\n[#d8b4fe]FL:[/] +3\n[#d8b4fe]SW:[/] +3\n[#d8b4fe]C:[/] +3\n[#d8b4fe]FR:[/] -3\n[#d8b4fe]SR:[/] -3\n[#d8b4fe]SL:[/] +4"
+    },
+    {
+      "category": "Ambient Lighting",
+      "subItems": [
+        {
+          "name": "Left - WS2815 strip, 120 LEDs",
+          "price": 80.00,
+          "tooltipLabel": "(Settings)",
+          "tooltip": "[#c084fc]Hardware[/]\nWS2815 12V, 120 LEDs\n1x ESP8266, 1x buck converter, 1x 12V 5A PSU\n\n[#c084fc]Prices[/]\n[#d8b4fe]LED strip (120 LEDs):[/] 30 zł\n[#d8b4fe]ESP8266:[/] 10 zł\n[#d8b4fe]Buck converter:[/] 10 zł\n[#d8b4fe]Power supply:[/] 30 zł\n[#d8b4fe]Total:[/] 80 zł\n\n[#c084fc]Hyperion[/]\nlinear smoothing 100 ms."
+        },
+        {
+          "name": "Center - WS2815 strip, 173 LEDs",
+          "price": 90.00,
+          "tooltipLabel": "(Settings)",
+          "tooltip": "[#c084fc]Hardware[/]\nWS2815 12V, 173 LEDs\n1x ESP8266, 1x buck converter, 1x 12V 5A PSU\n\n[#c084fc]Prices[/]\n[#d8b4fe]LED strip (173 LEDs):[/] 40 zł\n[#d8b4fe]ESP8266:[/] 10 zł\n[#d8b4fe]Buck converter:[/] 10 zł\n[#d8b4fe]Power supply:[/] 30 zł\n[#d8b4fe]Total:[/] 90 zł\n\n[#c084fc]Hyperion[/]\nlinear smoothing 100 ms."
+        },
+        {
+          "name": "Right - WS2811 strip, 102 LEDs",
+          "price": 80.00,
+          "tooltipLabel": "(Settings)",
+          "tooltip": "[#c084fc]Hardware[/]\nWS2811 12V, 102 LEDs\n1x ESP8266, 1x buck converter, 1x 12V 5A PSU\n\n[#c084fc]Prices[/]\n[#d8b4fe]LED strip:[/] 30 zł\n[#d8b4fe]ESP8266:[/] 10 zł\n[#d8b4fe]Buck converter:[/] 10 zł\n[#d8b4fe]Power supply:[/] 30 zł\n[#d8b4fe]Total:[/] 80 zł\n\n[#c084fc]Hyperion[/]\nlinear smoothing 100 ms."
+        }
+      ]
+    },
+    { "section": "Audio" },
+    {
+      "category": "Headphones",
+      "name": "HyperX Cloud Alpha Wireless",
+      "extra": "<a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://aliexpress.com/item/1005006738651540.html\">Ali earpads all-plush</a>",
+      "price": 500.00
+    },
+    {
+      "category": "Microphone",
+      "name": "Fifine K688 Black",
+      "price": 300.00
+    },
+    {
+      "category": "Boom Arm",
+      "name": "Mozos SB38 White",
+      "price": 200.00
+    },
+    { "section": "Workspace" },
+    {
+      "category": "Desk",
+      "name": "Custom White Glossy 074W R13 167x60x3cm",
+      "price": 250.00
+    },
+    {
+      "category": "Chair",
+      "name": "IMBA Warlock Fabric Black",
+      "price": 650.00
+    }
+  ],
+  "lastUpdate": "08.12.2026"
+}
