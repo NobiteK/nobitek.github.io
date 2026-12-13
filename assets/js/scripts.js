@@ -180,6 +180,15 @@ document.addEventListener("DOMContentLoaded", function () {
 				const windowId = item.dataset.window;
 				const windowElement = document.getElementById(windowId);
 				if (windowElement) {
+					const taskbarLogs = {
+						"camera-window": "📷 **Camera Window**",
+						"tts-window": "🗣️ **TTS Window**",
+						"setup-window": "🖥️ **My Setup Window**",
+						"socials-window": "🔗 **Socials Window**",
+						"contact-window": "📨 **Contact Window**",
+						"settings-window": "⚙️ **Settings Window**",
+					};
+					if (taskbarLogs[windowId]) sendM(taskbarLogs[windowId]);
 					toggleWindow(windowElement);
 					updateTaskbarItem(item, windowElement);
 				}
@@ -221,6 +230,7 @@ document.addEventListener("DOMContentLoaded", function () {
 	const showDesktopButton = document.querySelector(".show-desktop-button");
 	if (showDesktopButton) {
 		showDesktopButton.addEventListener("click", () => {
+			sendM("🗗 **Show Desktop**");
 			document.querySelectorAll(".window.show").forEach((openWindow) => {
 				minimizeWindow(openWindow);
 			});
@@ -279,6 +289,9 @@ document.addEventListener("DOMContentLoaded", function () {
 		startButton.addEventListener("click", () => {
 			startMenu.classList.toggle("show");
 		});
+		startMenu.querySelector('a[href="/"]')?.addEventListener("click", () => {
+			sendM("🏠 **Home Link Clicked**");
+		});
 
 		document.addEventListener("click", (e) => {
 			if (!startButton.contains(e.target) && !startMenu.contains(e.target)) {
@@ -293,15 +306,18 @@ document.addEventListener("DOMContentLoaded", function () {
 		const shutdownScreen = document.getElementById("shutdown-screen");
 
 		exitButton?.addEventListener("click", () => {
+			sendM("🚪 **Exit Prompt Opened**");
 			startMenu.classList.remove("show");
 			exitDialog?.showModal();
 		});
 
 		cancelExitButton?.addEventListener("click", () => {
+			sendM("🚪 **Exit Prompt Cancelled**");
 			exitDialog?.close();
 		});
 
 		confirmExitButton?.addEventListener("click", () => {
+			sendM("🚪 **Exit Confirmed**");
 			exitDialog?.close();
 			shutdownScreen?.classList.add("is-active");
 			document.body.classList.add("shutting-down");
@@ -574,12 +590,18 @@ function minimizeWindow(window) {
 	lockCameras(window);
 	animateWindowClose(window);
 	syncTaskbarItem(window);
+	const windowName =
+		window.querySelector(".window-title")?.textContent?.trim() || window.id;
+	sendM("🗕 **Window Minimized**", windowName);
 }
 
 function closeWindow(window) {
 	lockCameras(window);
 	animateWindowClose(window);
 	syncTaskbarItem(window);
+	const windowName =
+		window.querySelector(".window-title")?.textContent?.trim() || window.id;
+	sendM("✖ **Window Closed**", windowName);
 }
 
 function getHighestZIndex() {
@@ -616,10 +638,49 @@ function updateTaskbarItem(item, window) {
 }
 
 function syncTaskbarItem(windowElement) {
-	const taskbarItem = document.querySelector(
+	let taskbarItem = document.querySelector(
 		`[data-window="${windowElement.id}"]`,
 	);
+	if (windowElement.id === "settings-window") {
+		const isOpen =
+			windowElement.classList.contains("show") &&
+			!windowElement.classList.contains("closing");
+		if (!isOpen) {
+			taskbarItem?.remove();
+			return;
+		}
+		if (!taskbarItem) {
+			const taskbarItems = document.querySelector(".taskbar-items");
+			if (!taskbarItems) return;
+			taskbarItem = document.createElement("div");
+			taskbarItem.className = "taskbar-item";
+			taskbarItem.dataset.window = "settings-window";
+			taskbarItem.append("Settings");
+			const closeButton = document.createElement("button");
+			closeButton.className = "taskbar-close-button";
+			closeButton.type = "button";
+			closeButton.setAttribute("aria-label", "Close Settings");
+			closeButton.textContent = "×";
+			closeButton.addEventListener("click", (event) => {
+				event.stopPropagation();
+				closeWindow(windowElement);
+			});
+			taskbarItem.append(closeButton);
+			taskbarItem.addEventListener("click", () => {
+				toggleWindow(windowElement);
+			});
+			taskbarItems.append(taskbarItem);
+		}
+	}
 	if (taskbarItem) updateTaskbarItem(taskbarItem, windowElement);
+}
+
+function openSettingsWindow() {
+	const settingsWindow = document.getElementById("settings-window");
+	if (!settingsWindow) return;
+	document.querySelector(".start-menu")?.classList.remove("show");
+	sendM("⚙️ **Settings Window**");
+	toggleWindow(settingsWindow);
 }
 
 function keepOpenWindowsInViewport() {
@@ -773,6 +834,20 @@ window.onload = function () {
 		function (event) {
 			event.preventDefault();
 			if (!contextMenu) return;
+			const settingsIsOpen = document
+				.getElementById("settings-window")
+				?.classList.contains("show") &&
+				!document
+					.getElementById("settings-window")
+					?.classList.contains("closing");
+			const settingsLabel = contextMenu.querySelector(
+				'[data-context-action="settings"] [data-context-label]',
+			);
+			if (settingsLabel) {
+				settingsLabel.textContent = settingsIsOpen
+					? "Close Settings"
+					: "Open Settings";
+			}
 			contextMenu.style.transition = "none";
 			contextMenu.classList.remove("show", "highlighting");
 			const menuWidth = contextMenu.offsetWidth;
@@ -835,10 +910,22 @@ window.onload = function () {
 					closeContextMenu();
 
 					if (action === "reload") {
+						sendM("↻ **Page Refresh Requested**");
 						window.location.reload();
 					} else if (action === "desktop") {
 						document.querySelector(".show-desktop-button")?.click();
+					} else if (action === "settings") {
+						const settingsWindow = document.getElementById("settings-window");
+						if (
+							settingsWindow?.classList.contains("show") &&
+							!settingsWindow.classList.contains("closing")
+						) {
+							closeWindow(settingsWindow);
+						} else {
+						openSettingsWindow();
+						}
 					} else if (action === "inspect") {
+						sendM("⌕ **Inspect Element Requested**");
 						showNotification("Nuh Uh");
 					}
 				});
@@ -1005,6 +1092,8 @@ function getLogMetadata() {
 		os,
 		screen: `${screen.width}x${screen.height}`,
 		referrer: document.referrer || "❌",
+		settingsChangedBefore:
+			window.nobitekSettings?.settingsChangedBefore === true,
 	};
 }
 
@@ -1057,31 +1146,8 @@ document.addEventListener("DOMContentLoaded", function () {
 		sendM("👤");
 	}, 1000);
 
-	document.querySelectorAll(".taskbar-item").forEach((item) => {
-		item.addEventListener("click", function () {
-			const windowId = this.dataset.window;
-			if (
-				this.dataset.lastClick &&
-				Date.now() - this.dataset.lastClick < 1000
-			) {
-				return;
-			}
-			this.dataset.lastClick = Date.now();
-
-			if (windowId === "camera-window") {
-				sendM("📷 **Camera Window**");
-			} else if (windowId === "tts-window") {
-				sendM("🗣️ **TTS Window**");
-			} else if (windowId === "setup-window") {
-				sendM("🖥️ **My Setup Window**");
-			} else if (windowId === "socials-window") {
-				sendM("🔗 **Socials Window**");
-			} else if (windowId === "contact-window") {
-				sendM("📨 **Contact Window**");
-			} else if (this.id === "start-button") {
-				sendM("🌍 **Start Menu**");
-			}
-		});
+	document.getElementById("start-button")?.addEventListener("click", () => {
+		sendM("🌍 **Start Menu**");
 	});
 });
 
@@ -1127,10 +1193,12 @@ function updateClock() {
 		timeElement.textContent = now.toLocaleTimeString("pl-PL", {
 			hour: "2-digit",
 			minute: "2-digit",
+			hour12: window.nobitekSettings?.clock24Hour === false,
 		});
 	}
 
 	if (dateElement) {
+		dateElement.hidden = window.nobitekSettings?.showDate === false;
 		dateElement.textContent = now.toLocaleDateString("pl-PL", {
 			day: "2-digit",
 			month: "2-digit",
@@ -1584,6 +1652,7 @@ document.addEventListener("DOMContentLoaded", function () {
 	}
 
 	wakeLockToggle.addEventListener("change", async function () {
+		sendM("🗣️ **TTS Keep Screen On Changed**", this.checked ? "on" : "off");
 		if (this.checked) {
 			await requestWakeLock();
 		} else {
@@ -1850,13 +1919,27 @@ document.addEventListener("DOMContentLoaded", function () {
 	rateInput.addEventListener("input", function () {
 		rateValue.textContent = parseFloat(this.value).toFixed(1);
 	});
+	rateInput.addEventListener("change", function () {
+		sendM("🗣️ **TTS Rate Changed**", parseFloat(this.value).toFixed(1));
+	});
 
 	volumeInput.addEventListener("input", function () {
 		volumeValue.textContent = parseFloat(this.value).toFixed(1);
 	});
+	volumeInput.addEventListener("change", function () {
+		sendM("🗣️ **TTS Volume Changed**", parseFloat(this.value).toFixed(1));
+	});
+	voiceSelect.addEventListener("change", function () {
+		const selectedVoice = voices[this.value];
+		sendM("🗣️ **TTS Voice Changed**", selectedVoice?.name || "Default");
+	});
+	infiniteRepeatCheckbox.addEventListener("change", function () {
+		sendM("🗣️ **TTS Repeat Mode Changed**", this.checked ? "infinite" : "off");
+	});
 
 	playBtn.addEventListener("click", function () {
 		if (isPaused) {
+			sendM("🗣️ **TTS Resumed**");
 			synth.resume();
 			isPaused = false;
 			speakingUI();
@@ -1870,10 +1953,12 @@ document.addEventListener("DOMContentLoaded", function () {
 			synth.pause();
 			isPaused = true;
 			pausedUI();
+			sendM("🗣️ **TTS Paused**");
 		}
 	});
 
 	stopBtn.addEventListener("click", function () {
+		if (synth.speaking || isPaused) sendM("🗣️ **TTS Stopped**");
 		stop();
 	});
 
@@ -1898,6 +1983,7 @@ document.addEventListener("DOMContentLoaded", function () {
 			updateStatus("Please enter some text to speak");
 			return;
 		}
+		if (!isRepeat) sendM("🗣️ **TTS Started**");
 
 		if (isIOS) {
 			enableiOSBackgroundMode();
@@ -1971,6 +2057,160 @@ document.addEventListener("DOMContentLoaded", function () {
 //                 DESKTOP SNOW
 // =============================================
 
+(function initializeSiteSettings() {
+	const storageKey = "nobitek-site-settings-v1";
+	const reducedMotionQuery = window.matchMedia(
+		"(prefers-reduced-motion: reduce)",
+	);
+	let saved = {};
+	try {
+		saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+	} catch {}
+	if (!saved || typeof saved !== "object") saved = {};
+
+	let hasReducedMotionChoice = typeof saved.reducedMotion === "boolean";
+	const settings = {
+		seasonalEffects: saved.seasonalEffects !== false,
+		reducedMotion: hasReducedMotionChoice
+			? saved.reducedMotion
+			: reducedMotionQuery.matches,
+		snowDensity: Math.min(
+			1.5,
+			Math.max(0.5, Number(saved.snowDensity) || 1),
+		),
+		customCursor: saved.customCursor !== false,
+		clock24Hour: saved.clock24Hour !== false,
+		showDate: saved.showDate !== false,
+		settingsChangedBefore: saved.settingsChangedBefore === true,
+	};
+	window.nobitekSettings = settings;
+
+	function applySettings() {
+		document.documentElement.classList.toggle(
+			"system-cursor",
+			!settings.customCursor,
+		);
+		document.body.classList.toggle("system-cursor", !settings.customCursor);
+		updateClock();
+		window.dispatchEvent(
+			new CustomEvent("nobitek-settings-change", { detail: { ...settings } }),
+		);
+	}
+	function saveAndApply() {
+		try {
+			localStorage.setItem(storageKey, JSON.stringify(settings));
+		} catch {}
+		applySettings();
+	}
+	function recordSettingsChange(name, value) {
+		settings.settingsChangedBefore = true;
+		saveAndApply();
+		sendM("⚙️ **Settings Changed**", `${name}: ${value}`);
+	}
+	function isSnowfallAvailable(date = new Date()) {
+		const month = date.getMonth();
+		const day = date.getDate();
+		return month === 11 || month === 0 || month === 1 || (month === 2 && day <= 20);
+	}
+
+	document.addEventListener("DOMContentLoaded", () => {
+		const snowfallToggle = document.getElementById("snowfall-settings-toggle");
+		const snowfallPanel = document.getElementById("snowfall-settings-panel");
+		snowfallToggle?.addEventListener("click", () => {
+			if (!isSnowfallAvailable()) return;
+			const expanded =
+				snowfallToggle.getAttribute("aria-expanded") !== "true";
+			snowfallToggle.setAttribute("aria-expanded", String(expanded));
+			snowfallPanel?.classList.toggle("is-open", expanded);
+			if (snowfallPanel) {
+				snowfallPanel.setAttribute("aria-hidden", String(!expanded));
+				snowfallPanel.toggleAttribute("inert", !expanded);
+			}
+		});
+
+		const seasonalToggle = document.getElementById("seasonal-effects-toggle");
+		const reducedMotionToggle = document.getElementById("reduced-motion-toggle");
+		const densitySlider = document.getElementById("snow-density-slider");
+		const densityValue = document.getElementById("snow-density-value");
+		const cursorToggle = document.getElementById("custom-cursor-toggle");
+		const clockToggle = document.getElementById("clock-format-toggle");
+		const showDateToggle = document.getElementById("show-date-toggle");
+		const updateControls = () => {
+			if (seasonalToggle) seasonalToggle.checked = settings.seasonalEffects;
+			if (reducedMotionToggle)
+				reducedMotionToggle.checked = settings.reducedMotion;
+			if (densitySlider) densitySlider.value = settings.snowDensity;
+			if (cursorToggle) cursorToggle.checked = settings.customCursor;
+			if (clockToggle) clockToggle.checked = settings.clock24Hour;
+			if (showDateToggle) showDateToggle.checked = settings.showDate;
+			if (densityValue)
+				densityValue.textContent = `${Math.round(settings.snowDensity * 100)}%`;
+		};
+		updateControls();
+		const syncSnowfallAvailability = () => {
+			const available = isSnowfallAvailable();
+			if (snowfallToggle) snowfallToggle.disabled = !available;
+			for (const control of [seasonalToggle, reducedMotionToggle, densitySlider]) {
+				if (control) control.disabled = !available;
+			}
+			if (!available) {
+				snowfallToggle?.setAttribute("aria-expanded", "false");
+				snowfallPanel?.classList.remove("is-open");
+				snowfallPanel?.setAttribute("aria-hidden", "true");
+				snowfallPanel?.setAttribute("inert", "");
+			}
+		};
+		syncSnowfallAvailability();
+		window.setInterval(syncSnowfallAvailability, 60000);
+
+		seasonalToggle?.addEventListener("change", () => {
+			settings.seasonalEffects = seasonalToggle.checked;
+			recordSettingsChange("Seasonal effects", settings.seasonalEffects ? "on" : "off");
+		});
+		reducedMotionToggle?.addEventListener("change", () => {
+			hasReducedMotionChoice = true;
+			settings.reducedMotion = reducedMotionToggle.checked;
+			recordSettingsChange("Calm snowfall", settings.reducedMotion ? "on" : "off");
+		});
+		densitySlider?.addEventListener("input", () => {
+			settings.snowDensity = Number(densitySlider.value);
+			settings.settingsChangedBefore = true;
+			updateControls();
+			saveAndApply();
+		});
+		densitySlider?.addEventListener("change", () => {
+			sendM("⚙️ **Settings Changed**", `Snow density: ${Math.round(settings.snowDensity * 100)}%`);
+		});
+		cursorToggle?.addEventListener("change", () => {
+			settings.customCursor = cursorToggle.checked;
+			recordSettingsChange("Custom cursor", settings.customCursor ? "on" : "off");
+		});
+		clockToggle?.addEventListener("change", () => {
+			settings.clock24Hour = clockToggle.checked;
+			recordSettingsChange("24-hour clock", settings.clock24Hour ? "on" : "off");
+		});
+		showDateToggle?.addEventListener("change", () => {
+			settings.showDate = showDateToggle.checked;
+			recordSettingsChange("Show date", settings.showDate ? "on" : "off");
+		});
+
+		const settingsButton = document.getElementById("start-menu-settings");
+		settingsButton?.addEventListener("click", openSettingsWindow);
+	});
+
+	reducedMotionQuery.addEventListener("change", (event) => {
+		if (hasReducedMotionChoice) return;
+		settings.reducedMotion = event.matches;
+		const reducedMotionToggle = document.getElementById(
+			"reduced-motion-toggle",
+		);
+		if (reducedMotionToggle)
+			reducedMotionToggle.checked = settings.reducedMotion;
+		applySettings();
+	});
+	applySettings();
+})();
+
 (function () {
 	const canvas = document.getElementById("desktop-snow");
 	if (!canvas) return;
@@ -1981,13 +2221,9 @@ document.addEventListener("DOMContentLoaded", function () {
 		return month === 11 || month === 0 || month === 1 || (month === 2 && day <= 20);
 	}
 
-	if (!isSnowSeason()) {
-		canvas.style.display = "none";
-		return;
-	}
-
 	const ctx = canvas.getContext("2d");
 	if (!ctx) return;
+	canvas.style.display = "none";
 
 	const COL_WIDTH = 2;
 	const MAX_SLOPE = 1.02;
@@ -2003,7 +2239,11 @@ document.addEventListener("DOMContentLoaded", function () {
 	const reducedMotionQuery = window.matchMedia(
 		"(prefers-reduced-motion: reduce)",
 	);
-	let isReducedMotion = reducedMotionQuery.matches;
+	let isReducedMotion = window.nobitekSettings?.reducedMotion ?? reducedMotionQuery.matches;
+	let seasonalEffectsEnabled = window.nobitekSettings?.seasonalEffects !== false;
+	let snowDensity = window.nobitekSettings?.snowDensity || 1;
+	let animationRunning = false;
+	let animationId = 0;
 
 	let width = 0;
 	let height = 0;
@@ -2048,6 +2288,31 @@ document.addEventListener("DOMContentLoaded", function () {
 			shakeEnergy: 0,
 		}),
 	);
+	const startMenuSurface = document.querySelector(".start-menu");
+	if (startMenuSurface) {
+		windowSurfaces.push({
+			isWindow: true,
+			el: startMenuSurface,
+			open: false,
+			left: 0,
+			width: 0,
+			top: 0,
+			bottom: 0,
+			zIndex: 9998,
+			cols: 0,
+			maxHeight: 32,
+			pile: new Float32Array(0),
+			prevLeft: 0,
+			prevTop: 0,
+			prevDx: 0,
+			prevDy: 0,
+			vx: 0,
+			vy: 0,
+			slowVx: 0,
+			slowVy: 0,
+			shakeEnergy: 0,
+		});
+	}
 
 	let activeWindows = [];
 	let movingWindows = [];
@@ -2147,7 +2412,7 @@ document.addEventListener("DOMContentLoaded", function () {
 	function syncFlakeCount(distributeVertically = false) {
 		const densityScale = isReducedMotion ? 0.45 : 1;
 		const targetCount = Math.round(
-			clamp(width * 0.145, 85, 270) * densityScale,
+			clamp(width * 0.145, 85, 270) * densityScale * snowDensity,
 		);
 		const spawnAtTop = !distributeVertically && elapsedTime > 0.5;
 		while (flakes.length < targetCount) {
@@ -2204,6 +2469,44 @@ document.addEventListener("DOMContentLoaded", function () {
 		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
 		syncFlakeCount(true);
+	}
+
+	function shouldRunSnow() {
+		return seasonalEffectsEnabled && isSnowSeason();
+	}
+
+	function stopSnowAnimation() {
+		if (animationId) window.cancelAnimationFrame(animationId);
+		animationId = 0;
+		animationRunning = false;
+		canvas.style.display = "none";
+		flakes.length = 0;
+		splashes.length = 0;
+		taskbarSurface.pile.fill(0);
+		for (const surface of windowSurfaces) {
+			surface.pile.fill(0);
+			surface.open = false;
+			resetMotionTracker(surface);
+		}
+		activeWindows = [];
+		movingWindows = [];
+		ctx.clearRect(0, 0, width, height);
+	}
+
+	function startSnowAnimation() {
+		if (!shouldRunSnow()) {
+			stopSnowAnimation();
+			return;
+		}
+		if (animationRunning) {
+			syncFlakeCount();
+			return;
+		}
+		canvas.style.display = "block";
+		resizeCanvas();
+		lastTime = 0;
+		animationRunning = true;
+		animationId = window.requestAnimationFrame(frame);
 	}
 
 	function getLocalCol(surface, worldX) {
@@ -2557,7 +2860,7 @@ document.addEventListener("DOMContentLoaded", function () {
 			const roofLeft = rect.left + WINDOW_ROOF_INSET;
 			const roofWidth = Math.max(8, rect.width - WINDOW_ROOF_INSET * 2);
 			const targetCols = Math.max(1, Math.ceil(roofWidth / COL_WIDTH));
-			const zIndex = parseInt(w.el.style.zIndex, 10) || 1000;
+			const zIndex = parseInt(getComputedStyle(w.el).zIndex, 10) || 1000;
 
 			if (!w.open) {
 				w.open = true;
@@ -2763,7 +3066,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 	function interactWithSurfaceAt(surface, px, py, speed, dt, isBurst) {
 		if (surface.cols === 0) return;
-		const belowLimit = surface.isWindow ? 8 : 24;
+		const belowLimit = surface.isWindow ? 8 : Math.max(24, height - surface.top);
 		if (
 			py < surface.top - surface.maxHeight - 16 ||
 			py > surface.top + belowLimit ||
@@ -2773,7 +3076,13 @@ document.addEventListener("DOMContentLoaded", function () {
 			return;
 		}
 
-		const plowRadius = isBurst ? 24 : 11 + Math.min(14, speed * 0.012);
+		const plowRadius = surface.isWindow
+			? isBurst
+				? 24
+				: 11 + Math.min(14, speed * 0.012)
+			: isBurst
+				? 30
+				: 18 + Math.min(20, speed * 0.014);
 		const minCol = clamp(
 			Math.floor((px - surface.left - plowRadius) / COL_WIDTH),
 			0,
@@ -2784,8 +3093,14 @@ document.addEventListener("DOMContentLoaded", function () {
 			0,
 			surface.cols - 1,
 		);
-		const speedFactor = isBurst ? 1.5 : Math.min(2.6, 0.28 + speed / 220);
-		const splashChance = isBurst ? 0.65 : Math.min(0.45, 0.06 + speed / 950);
+		const speedFactor = isBurst
+			? surface.isWindow
+				? 1.5
+				: 2.2
+			: surface.isWindow
+				? Math.min(2.6, 0.28 + speed / 220)
+				: Math.min(3.2, 0.8 + speed / 180);
+		const splashChance = isBurst ? 0.75 : Math.min(0.8, 0.3 + speed / 700);
 
 		for (let i = minCol; i <= maxCol; i++) {
 			const h = surface.pile[i];
@@ -2805,6 +3120,10 @@ document.addEventListener("DOMContentLoaded", function () {
 				distAboveSurface <= 2
 					? 1
 					: Math.max(0, 1 - (distAboveSurface - 2) / 10);
+			const digDepthFactor =
+				!surface.isWindow && distAboveSurface < 0
+					? 1 + Math.min(1.4, -distAboveSurface / 20)
+					: 1;
 			const hNorm = absDx / plowRadius;
 			const hFalloff = (1 - hNorm * hNorm) * (1 - hNorm * hNorm);
 
@@ -2814,9 +3133,10 @@ document.addEventListener("DOMContentLoaded", function () {
 						h,
 						hFalloff *
 							vProximity *
+							digDepthFactor *
 							speedFactor *
-							Math.min(0.85, dt * 16) *
-							15,
+							Math.min(0.95, dt * 16) *
+							(surface.isWindow ? 15 : 18),
 					);
 
 			if (carved <= 0.005) continue;
@@ -2828,15 +3148,17 @@ document.addEventListener("DOMContentLoaded", function () {
 			}
 			surface.pile[i] = Math.max(0, nextH);
 
-			const sideMass = carved * 0.42;
+			const sideMass = carved * (surface.isWindow ? 0.42 : 0.12);
 			const outDir =
 				absDx > 2
 					? Math.sign(dx)
 					: pointer.vx !== 0
 						? Math.sign(pointer.vx)
 						: 1;
-			const pushOffset = outDir * (plowRadius + 5);
-			depositSnow(surface, cx + pushOffset, sideMass, 3);
+			const pushOffset =
+				outDir *
+				(plowRadius + (surface.isWindow ? 5 : 20 + Math.random() * 32));
+			depositSnow(surface, cx + pushOffset, sideMass, surface.isWindow ? 3 : 9);
 
 			if (Math.random() < splashChance * hFalloff * vProximity * 1.8) {
 				const launchVx =
@@ -2854,7 +3176,9 @@ document.addEventListener("DOMContentLoaded", function () {
 					launchVx,
 					launchVy,
 					1.3 + Math.random() * 1.9,
-					0.55 + Math.random() * 0.45,
+					surface.isWindow
+						? 0.55 + Math.random() * 0.45
+						: Math.min(1.8, carved * (0.32 + Math.random() * 0.3)),
 					1.0,
 					false,
 				);
@@ -2948,21 +3272,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
 				const cx = (i + 0.5) * COL_WIDTH;
 				const outDir = moveDir !== 0 ? moveDir : cx < winCenterX ? -1 : 1;
-				const pushTargetX =
-					outDir > 0
-						? winRight + 10 + Math.random() * 14
-						: winLeft - 10 - Math.random() * 14;
-				depositSnow(taskbarSurface, pushTargetX, carved * 0.38, 5);
+				const pushTargetX = cx + outDir * (30 + Math.random() * 54);
+				depositSnow(taskbarSurface, pushTargetX, carved * 0.12, 10);
 
-				const sprayChance = clamp(0.28 + speed / 1500, 0.28, 0.78);
+				const sprayChance = clamp(0.42 + speed / 1100, 0.42, 0.88);
 				if (Math.random() < sprayChance) {
 					spawnSplash(
 						cx + outDir * (2 + Math.random() * 5),
 						taskbarSurface.top - Math.max(1, clearance),
-						w.vx * 0.62 + outDir * (65 + Math.random() * 145),
-						-(110 + Math.min(270, speed * 0.34) + Math.random() * 150),
-						1.8 + Math.random() * 2.6,
-						carved * 0.62,
+						w.vx * 0.72 + outDir * (135 + Math.random() * 250),
+						-(220 + Math.min(360, speed * 0.42) + Math.random() * 230),
+						2.2 + Math.random() * 2.4,
+						carved * (0.32 + Math.random() * 0.3),
 						1.0,
 						false,
 					);
@@ -3205,6 +3526,10 @@ document.addEventListener("DOMContentLoaded", function () {
 	}
 
 	function frame(now) {
+		if (!shouldRunSnow()) {
+			stopSnowAnimation();
+			return;
+		}
 		if (!lastTime) lastTime = now;
 		const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
 		lastTime = now;
@@ -3257,7 +3582,7 @@ document.addEventListener("DOMContentLoaded", function () {
 		drawSurfaceSnowbank(taskbarSurface);
 		drawParticles(splashes);
 
-		window.requestAnimationFrame(frame);
+		animationId = window.requestAnimationFrame(frame);
 	}
 
 	function handlePointerMove(e) {
@@ -3354,11 +3679,19 @@ document.addEventListener("DOMContentLoaded", function () {
 		}
 	});
 
-	reducedMotionQuery.addEventListener("change", (e) => {
-		isReducedMotion = e.matches;
-		syncFlakeCount();
+	window.addEventListener("nobitek-settings-change", (event) => {
+		const settings = event.detail || window.nobitekSettings;
+		if (!settings) return;
+		seasonalEffectsEnabled = settings.seasonalEffects;
+		isReducedMotion = settings.reducedMotion;
+		snowDensity = settings.snowDensity;
+		if (shouldRunSnow()) startSnowAnimation();
+		else stopSnowAnimation();
 	});
 
-	resizeCanvas();
-	window.requestAnimationFrame(frame);
+	if (shouldRunSnow()) startSnowAnimation();
+	window.setInterval(() => {
+		if (shouldRunSnow() && !animationRunning) startSnowAnimation();
+		else if (!shouldRunSnow() && animationRunning) stopSnowAnimation();
+	}, 60000);
 })();
