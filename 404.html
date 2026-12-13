@@ -36,7 +36,30 @@
     <div id="js-warning">Please enable Javascript.</div>
 </noscript>
 
+<canvas id="desktop-snow" aria-hidden="true"></canvas>
+
 <div id="notification"></div>
+
+<div id="context-menu" class="context-menu" role="menu" aria-label="Page actions" aria-hidden="true">
+    <button class="context-menu-item" type="button" role="menuitem" data-context-action="reload">
+        <span class="context-menu-icon" aria-hidden="true">↻</span>
+        <span>Refresh page</span>
+    </button>
+    <div class="context-menu-divider" role="separator"></div>
+    <button class="context-menu-item" type="button" role="menuitem" data-context-action="desktop">
+        <span class="context-menu-icon" aria-hidden="true">🗗</span>
+        <span>Show desktop</span>
+    </button>
+    <button class="context-menu-item" type="button" role="menuitem" data-context-action="settings">
+        <span class="context-menu-icon" aria-hidden="true">⚙</span>
+        <span data-context-label>Open Settings</span>
+    </button>
+    <div class="context-menu-divider" role="separator"></div>
+    <button class="context-menu-item" type="button" role="menuitem" data-context-action="inspect">
+        <span class="context-menu-icon" aria-hidden="true">⌕</span>
+        <span>Inspect element</span>
+    </button>
+</div>
 
 <div class="taskbar">
     <div class="taskbar-items">
@@ -49,13 +72,29 @@
             <span id="time">00:00</span>
             <span id="date">01.01.2067</span>
         </div>
+        <button class="show-desktop-button" type="button" aria-label="Show desktop" title="Show desktop"></button>
     </div>
 </div>
 
 <div class="start-menu">
     <nav>
         <li><a href="/">Home</a></li>
+        <li><button class="start-menu-settings" id="start-menu-settings" type="button">Settings</button></li>
+        <li><button class="start-menu-exit" id="start-menu-exit" type="button">Exit</button></li>
     </nav>
+</div>
+
+<dialog class="exit-dialog" id="exit-confirm-dialog" aria-labelledby="exit-dialog-title">
+    <h2 id="exit-dialog-title">Exit?</h2>
+    <p>Are you sure you want to leave this page?</p>
+    <div class="exit-dialog-actions">
+        <button class="exit-cancel" id="exit-cancel" type="button">Cancel</button>
+        <button class="exit-confirm" id="exit-confirm" type="button">Exit</button>
+    </div>
+</dialog>
+
+<div class="shutdown-screen" id="shutdown-screen" aria-hidden="true">
+    <div class="shutdown-message">Shutting down...</div>
 </div>
 
 <main class="content error-404" role="main" aria-labelledby="err-title">
@@ -63,6 +102,81 @@
     <p class="error-message">This page doesn't exist</p>
     <a class="button btn-primary" href="/">Go Home</a>
 </main>
+
+<div id="settings-window" class="window">
+    <div class="window-header">
+        <div class="window-title">Settings</div>
+        <div class="window-controls">
+            <button class="window-button close-button" type="button" aria-label="Close Settings">×</button>
+        </div>
+    </div>
+    <div class="window-content settings-content">
+        <section class="settings-section" aria-labelledby="settings-seasonal-title">
+            <h2 id="settings-seasonal-title">Seasonal effects</h2>
+            <div class="settings-subcategory">
+                <button class="settings-subcategory-toggle" id="snowfall-settings-toggle" type="button" aria-expanded="false" aria-controls="snowfall-settings-panel">
+                    <span class="settings-subcategory-heading">
+                        <strong>Snowfall</strong>
+                        <small>Snowfall is available from December 1 through March 20.</small>
+                    </span>
+                    <svg class="settings-subcategory-chevron" aria-hidden="true" viewBox="0 0 16 16" focusable="false">
+                        <path d="m4 6 4 4 4-4"></path>
+                    </svg>
+                </button>
+                <div class="settings-subcategory-panel" id="snowfall-settings-panel" aria-hidden="true" inert>
+                    <div class="settings-subcategory-content">
+                    <label class="settings-control-row" for="seasonal-effects-toggle">
+                        <span>
+                            <strong>Enable snowfall</strong>
+                            <small>Toggle interactive snow</small>
+                        </span>
+                        <input id="seasonal-effects-toggle" type="checkbox" role="switch">
+                    </label>
+                    <div class="settings-range-row">
+                        <label for="snow-density-slider">
+                            <span>Snow density</span>
+                            <output id="snow-density-value" for="snow-density-slider">100%</output>
+                        </label>
+                        <input id="snow-density-slider" type="range" min="0.5" max="1.5" step="0.25" value="1">
+                        <small>Adjust how much snow falls</small>
+                    </div>
+                    <label class="settings-control-row" for="reduced-motion-toggle">
+                        <span>
+                            <strong>Calm snowfall</strong>
+                            <small>Use fewer, slower snowflakes</small>
+                        </span>
+                        <input id="reduced-motion-toggle" type="checkbox" role="switch">
+                    </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="settings-section" aria-labelledby="settings-general-title">
+            <h2 id="settings-general-title">General</h2>
+            <label class="settings-control-row" for="custom-cursor-toggle">
+                <span>
+                    <strong>Custom cursor</strong>
+                    <small>Use the site’s custom pointer graphics</small>
+                </span>
+                <input id="custom-cursor-toggle" type="checkbox" role="switch">
+            </label>
+            <label class="settings-control-row" for="clock-format-toggle">
+                <span>
+                    <strong>24-hour clock</strong>
+                    <small>Show the taskbar clock in 24-hour format</small>
+                </span>
+                <input id="clock-format-toggle" type="checkbox" role="switch">
+            </label>
+            <label class="settings-control-row" for="show-date-toggle">
+                <span>
+                    <strong>Show date</strong>
+                    <small>Show the date below the taskbar clock</small>
+                </span>
+                <input id="show-date-toggle" type="checkbox" role="switch">
+            </label>
+        </section>
+    </div>
+</div>
 
 </body>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
