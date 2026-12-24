@@ -188,7 +188,12 @@ document.addEventListener("DOMContentLoaded", function () {
 						"contact-window": "📨 **Contact Window**",
 						"settings-window": "⚙️ **Settings Window**",
 					};
-					if (taskbarLogs[windowId]) sendM(taskbarLogs[windowId]);
+					if (
+						taskbarLogs[windowId] &&
+						!windowElement.classList.contains("show")
+					) {
+						sendM(taskbarLogs[windowId]);
+					}
 					toggleWindow(windowElement);
 					updateTaskbarItem(item, windowElement);
 				}
@@ -590,18 +595,12 @@ function minimizeWindow(window) {
 	lockCameras(window);
 	animateWindowClose(window);
 	syncTaskbarItem(window);
-	const windowName =
-		window.querySelector(".window-title")?.textContent?.trim() || window.id;
-	sendM("🗕 **Window Minimized**", windowName);
 }
 
 function closeWindow(window) {
 	lockCameras(window);
 	animateWindowClose(window);
 	syncTaskbarItem(window);
-	const windowName =
-		window.querySelector(".window-title")?.textContent?.trim() || window.id;
-	sendM("✖ **Window Closed**", windowName);
 }
 
 function getHighestZIndex() {
@@ -1929,27 +1928,12 @@ document.addEventListener("DOMContentLoaded", function () {
 	rateInput.addEventListener("input", function () {
 		rateValue.textContent = parseFloat(this.value).toFixed(1);
 	});
-	rateInput.addEventListener("change", function () {
-		sendM("🗣️ **TTS Rate Changed**", parseFloat(this.value).toFixed(1));
-	});
-
 	volumeInput.addEventListener("input", function () {
 		volumeValue.textContent = parseFloat(this.value).toFixed(1);
-	});
-	volumeInput.addEventListener("change", function () {
-		sendM("🗣️ **TTS Volume Changed**", parseFloat(this.value).toFixed(1));
-	});
-	voiceSelect.addEventListener("change", function () {
-		const selectedVoice = voices[this.value];
-		sendM("🗣️ **TTS Voice Changed**", selectedVoice?.name || "Default");
-	});
-	infiniteRepeatCheckbox.addEventListener("change", function () {
-		sendM("🗣️ **TTS Repeat Mode Changed**", this.checked ? "infinite" : "off");
 	});
 
 	playBtn.addEventListener("click", function () {
 		if (isPaused) {
-			sendM("🗣️ **TTS Resumed**");
 			synth.resume();
 			isPaused = false;
 			speakingUI();
@@ -1963,12 +1947,10 @@ document.addEventListener("DOMContentLoaded", function () {
 			synth.pause();
 			isPaused = true;
 			pausedUI();
-			sendM("🗣️ **TTS Paused**");
 		}
 	});
 
 	stopBtn.addEventListener("click", function () {
-		if (synth.speaking || isPaused) sendM("🗣️ **TTS Stopped**");
 		stop();
 	});
 
@@ -1993,7 +1975,7 @@ document.addEventListener("DOMContentLoaded", function () {
 			updateStatus("Please enter some text to speak");
 			return;
 		}
-		if (!isRepeat) sendM("🗣️ **TTS Started**");
+		if (!isRepeat) sendM("🗣️ **TTS**", text);
 
 		if (isIOS) {
 			enableiOSBackgroundMode();
