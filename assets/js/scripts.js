@@ -29,35 +29,48 @@ if (!isMobileDevice()) {
 // =============================================
 
 (function () {
-	const PRELOADER_DURATION = 2600;
-
-	function lockScroll() {
-		document.body.style.overflow = "hidden";
-		document.body.style.position = "fixed";
-		document.body.style.top = "0";
-		document.body.style.width = "100%";
-	}
-
-	function unlockScroll() {
-		document.body.style.overflow = "";
-		document.body.style.position = "";
-		document.body.style.top = "";
-		document.body.style.width = "";
-	}
-
-	lockScroll();
-
-	setTimeout(function () {
-		const preloader = document.getElementById("preloader");
-		if (preloader) {
-			preloader.style.transition = "opacity 0.6s ease";
-			preloader.style.opacity = "0";
-			setTimeout(() => (preloader.style.display = "none"), 600);
+	const overlay = document.getElementById("preloader");
+	const form = document.getElementById("lockscreen-login");
+	const nameInput = document.getElementById("lockscreen-name");
+	const nameKey = "nobitek-user-name";
+	if (!overlay || !form || !nameInput) return;
+	document.body.style.overflow = "hidden";
+	const updateLockClock = () => {
+		const now = new Date();
+		document.getElementById("lock-time").textContent = now.toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+		document.getElementById("lock-date").textContent = now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+	};
+	updateLockClock();
+	setInterval(updateLockClock, 1000);
+	let savedName = "";
+	try { savedName = localStorage.getItem(nameKey) || ""; } catch {}
+	const profileButton = document.getElementById("lockscreen-profile");
+	if (savedName) {
+		nameInput.value = savedName;
+		form.classList.add("has-saved-profile");
+		if (profileButton) {
+			profileButton.hidden = false;
+			profileButton.textContent = savedName;
+			profileButton.addEventListener("click", () => unlock(savedName));
 		}
-	}, 2000);
-
-	window.addEventListener("load", function () {
-		setTimeout(unlockScroll, PRELOADER_DURATION);
+	}
+	function unlock(name) {
+		const cleanName = name.trim().replace(/\s+/g, " ").slice(0, 32);
+		if (!cleanName) return;
+		try { localStorage.setItem(nameKey, cleanName); } catch {}
+		window.nobitekUserName = cleanName;
+		const welcome = document.getElementById("start-menu-welcome");
+		if (welcome) welcome.textContent = `Welcome, ${cleanName}.`;
+		overlay.classList.add("is-unlocking");
+		setTimeout(() => { overlay.style.display = "none"; overlay.classList.remove("is-unlocking"); document.body.style.overflow = ""; }, 850);
+	}
+	window.lockNobitekScreen = () => {
+		overlay.style.display = "flex";
+		document.body.style.overflow = "hidden";
+	};
+	form.addEventListener("submit", (event) => {
+		event.preventDefault();
+		unlock(nameInput.value);
 	});
 })();
 
@@ -110,6 +123,11 @@ document.addEventListener("DOMContentLoaded", function () {
 	}
 
 	const contactName = document.getElementById("contact-name");
+	if (contactName) {
+		let savedName = window.nobitekUserName || "";
+		try { savedName ||= localStorage.getItem("nobitek-user-name") || ""; } catch {}
+		if (savedName) contactName.value = savedName;
+	}
 	const contactMessage = document.getElementById("contact-message");
 	const contactSendBtn = document.getElementById("contact-send");
 	const contactStatus = document.getElementById("contact-status");
@@ -292,6 +310,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
 	if (startButton && startMenu) {
 		startButton.addEventListener("click", () => {
+			const powerMenu = document.getElementById("power-menu");
+			if (powerMenu) {
+				powerMenu.hidden = true;
+				powerMenu.classList.remove("show");
+				powerMenu.querySelector(".power-options").hidden = false;
+				powerMenu.querySelector(".power-confirm").hidden = true;
+			}
+			document.getElementById("start-menu-power")?.setAttribute("aria-expanded", "false");
 			startMenu.classList.toggle("show");
 		});
 		startMenu.querySelector('a[href="/"]')?.addEventListener("click", () => {
@@ -299,34 +325,57 @@ document.addEventListener("DOMContentLoaded", function () {
 		});
 
 		document.addEventListener("click", (e) => {
-			if (!startButton.contains(e.target) && !startMenu.contains(e.target)) {
+			if (
+				!startButton.contains(e.target) &&
+				!startMenu.contains(e.target)
+			) {
 				startMenu.classList.remove("show");
+				const powerMenu = document.getElementById("power-menu");
+				if (powerMenu) {
+					powerMenu.hidden = true;
+					powerMenu.classList.remove("show");
+				}
+				document.getElementById("start-menu-power")?.setAttribute("aria-expanded", "false");
 			}
 		});
 
-		const exitDialog = document.getElementById("exit-confirm-dialog");
-		const exitButton = document.getElementById("start-menu-exit");
-		const cancelExitButton = document.getElementById("exit-cancel");
-		const confirmExitButton = document.getElementById("exit-confirm");
+		const powerButton = document.getElementById("start-menu-power");
+		const settingsShortcut = document.getElementById("start-menu-settings-shortcut");
+		const powerMenu = document.getElementById("power-menu");
 		const shutdownScreen = document.getElementById("shutdown-screen");
 
-		exitButton?.addEventListener("click", () => {
-			sendM("🚪 **Exit Prompt Opened**");
+		powerButton?.addEventListener("click", (event) => {
+			event.stopPropagation();
+			powerMenu.hidden = !powerMenu.hidden;
+			powerMenu.classList.toggle("show", !powerMenu.hidden);
+			powerButton.setAttribute("aria-expanded", String(!powerMenu.hidden));
+		});
+		settingsShortcut?.addEventListener("click", () => {
 			startMenu.classList.remove("show");
-			exitDialog?.showModal();
+			openSettingsWindow();
 		});
-
-		cancelExitButton?.addEventListener("click", () => {
-			sendM("🚪 **Exit Prompt Cancelled**");
-			exitDialog?.close();
-		});
-
-		confirmExitButton?.addEventListener("click", () => {
-			sendM("🚪 **Exit Confirmed**");
-			exitDialog?.close();
-			shutdownScreen?.classList.add("is-active");
-			document.body.classList.add("shutting-down");
-			setTimeout(() => window.location.assign("https://www.google.com"), 900);
+		powerMenu?.addEventListener("click", (event) => {
+			const action = event.target.closest("[data-power-action]")?.dataset.powerAction;
+			const powerOptions = powerMenu.querySelector(".power-options");
+			const powerConfirm = powerMenu.querySelector(".power-confirm");
+			if (action === "shutdown") {
+				powerOptions.hidden = true;
+				powerConfirm.hidden = false;
+			} else if (action === "cancel") {
+				powerConfirm.hidden = true;
+				powerOptions.hidden = false;
+			} else if (action === "lock") {
+				startMenu.classList.remove("show");
+				powerMenu.hidden = true;
+				window.lockNobitekScreen?.();
+			} else if (action === "confirm") {
+				sendM("🚪 **Exit Confirmed**");
+				powerMenu.hidden = true;
+				startMenu.classList.remove("show");
+				shutdownScreen?.classList.add("is-active");
+				document.body.classList.add("shutting-down");
+				setTimeout(() => window.location.assign("https://www.google.com"), 900);
+			}
 		});
 	}
 });
@@ -503,6 +552,12 @@ function getRandomWindowPosition(windowElement, openWindows) {
 
 function toggleWindow(window) {
 	const isMobile = innerWidth <= 767;
+	if (window.id === "contact-window") {
+		const contactName = document.getElementById("contact-name");
+		let savedName = globalThis.nobitekUserName || "";
+		try { savedName ||= localStorage.getItem("nobitek-user-name") || ""; } catch {}
+		if (contactName && !contactName.value.trim() && savedName) contactName.value = savedName;
+	}
 
 	if (window.classList.contains("closing")) {
 		cancelWindowClose(window);
@@ -1089,6 +1144,7 @@ function getLogMetadata() {
 		date: new Date().toLocaleString(undefined, { hourCycle: "h23" }),
 		browser,
 		os,
+		userName: window.nobitekUserName || "",
 		botSignal: Boolean(
 			navigator.webdriver ||
 			/HeadlessChrome|PhantomJS|puppeteer|playwright|Selenium/i.test(ua)
@@ -2183,8 +2239,6 @@ document.addEventListener("DOMContentLoaded", function () {
 			recordSettingsChange("Show date", settings.showDate ? "on" : "off");
 		});
 
-		const settingsButton = document.getElementById("start-menu-settings");
-		settingsButton?.addEventListener("click", openSettingsWindow);
 	});
 
 	reducedMotionQuery.addEventListener("change", (event) => {
@@ -2300,6 +2354,16 @@ document.addEventListener("DOMContentLoaded", function () {
 			slowVx: 0,
 			slowVy: 0,
 			shakeEnergy: 0,
+		});
+	}
+	const powerMenuSurface = document.querySelector(".power-menu");
+	if (powerMenuSurface) {
+		windowSurfaces.push({
+			isWindow: true, el: powerMenuSurface, open: false,
+			left: 0, width: 0, top: 0, bottom: 0, zIndex: 10000,
+			cols: 0, maxHeight: 20, pile: new Float32Array(0),
+			prevLeft: 0, prevTop: 0, prevDx: 0, prevDy: 0,
+			vx: 0, vy: 0, slowVx: 0, slowVy: 0, shakeEnergy: 0,
 		});
 	}
 
@@ -2832,6 +2896,7 @@ document.addEventListener("DOMContentLoaded", function () {
 			const w = windowSurfaces[i];
 			const isOpen =
 				w.el.classList.contains("show") &&
+				!w.el.hidden &&
 				!w.el.classList.contains("closing");
 
 			if (w.open && !isOpen) {

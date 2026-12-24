@@ -1,37 +1,42 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
+<head>
     <title>NobiteK - 404</title>
     <meta charset="UTF-8">
     <meta name="description" content="This page doesn't exist 💀">
     <meta name="keywords" content="nobitek, nobiteek, norbitek">
     <meta name="author" content="NobiteK">
-    <meta name="twitter:card" content="summary">
     <meta name="darkreader-lock">
     <meta name="color-scheme" content="only dark">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
     <meta name="theme-color" content="#5d35b2">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="NobiteK">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="https://nobitek.github.io/assets/Images/Icon.png">
     <meta property="og:title" content="NobiteK - 404">
     <meta property="og:description" content="This page doesn't exist 💀">
+    <meta property="og:image" content="https://nobitek.github.io/assets/Images/Icon.png">
+    <meta name="twitter:card" content="summary">
     <meta itemprop="name" content="NobiteK - 404">
     <meta itemprop="description" content="This page doesn't exist 💀">
-    <meta itemprop="image" content="/assets/Images/Icon.png">
-    <link rel="shortcut icon" href="/assets/Images/Icon.png" type="image/x-icon">
+    <meta itemprop="image" content="https://nobitek.github.io/assets/Images/Icon.png">
+    <link rel="icon" type="image/png" href="/assets/Images/Icon.png">
+    <link rel="apple-touch-icon" href="/assets/Images/Icon.png">
     <link rel="stylesheet" href="/assets/css/stylesheet.css">
 </head>
 
+<body>
 <div id="preloader">
-    <div class="loader">
-        <span></span>
-        <span></span>
-        <span></span>
-        <span></span>
-    </div>
+    <div class="lockscreen-clock"><span id="lock-date"></span><strong id="lock-time"></strong></div>
+    <form class="lockscreen-login" id="lockscreen-login">
+        <label for="lockscreen-name">Enter name</label>
+        <input id="lockscreen-name" name="name" type="text" maxlength="32" autocomplete="name" required>
+        <button type="submit">Continue <span aria-hidden="true">→</span></button>
+        <button class="lockscreen-profile" id="lockscreen-profile" type="button" hidden></button>
+    </form>
 </div>
 
-<body>
 <noscript>
     <div id="js-warning">Please enable Javascript.</div>
 </noscript>
@@ -77,21 +82,26 @@
 </div>
 
 <div class="start-menu">
+    <div class="start-menu-welcome" id="start-menu-welcome">Welcome.</div>
     <nav>
         <li><a href="/">Home</a></li>
-        <li><button class="start-menu-settings" id="start-menu-settings" type="button">Settings</button></li>
-        <li><button class="start-menu-exit" id="start-menu-exit" type="button">Exit</button></li>
     </nav>
-</div>
-
-<dialog class="exit-dialog" id="exit-confirm-dialog" aria-labelledby="exit-dialog-title">
-    <h2 id="exit-dialog-title">Exit?</h2>
-    <p>Are you sure you want to leave this page?</p>
-    <div class="exit-dialog-actions">
-        <button class="exit-cancel" id="exit-cancel" type="button">Cancel</button>
-        <button class="exit-confirm" id="exit-confirm" type="button">Exit</button>
+    <div class="power-menu" id="power-menu" hidden>
+        <div class="power-options">
+            <button type="button" data-power-action="shutdown">Shut Down</button>
+            <button type="button" data-power-action="lock">Lock</button>
+        </div>
+        <div class="power-confirm" hidden>
+            <strong>Exit?</strong>
+            <span>Are you sure you want to leave this page?</span>
+            <div><button type="button" data-power-action="cancel">Cancel</button><button type="button" data-power-action="confirm">Exit</button></div>
+        </div>
     </div>
-</dialog>
+    <div class="start-menu-footer">
+        <button class="start-menu-settings-shortcut" id="start-menu-settings-shortcut" type="button" aria-label="Settings">⚙</button>
+        <button class="start-menu-power" id="start-menu-power" type="button" aria-label="Power options" aria-expanded="false">⏻</button>
+    </div>
+</div>
 
 <div class="shutdown-screen" id="shutdown-screen" aria-hidden="true">
     <div class="shutdown-message">Shutting down...</div>
