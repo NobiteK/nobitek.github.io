@@ -44,6 +44,7 @@ if (!isMobileDevice()) {
 	setInterval(updateLockClock, 1000);
 	let savedName = "";
 	try { savedName = localStorage.getItem(nameKey) || ""; } catch {}
+	if (savedName) window.nobitekUserName = savedName;
 	const profileButton = document.getElementById("lockscreen-profile");
 	if (savedName) {
 		nameInput.value = savedName;
@@ -73,6 +74,12 @@ if (!isMobileDevice()) {
 		unlock(nameInput.value);
 	});
 })();
+
+window.addEventListener("pageshow", () => {
+	const shutdownScreen = document.getElementById("shutdown-screen");
+	if (shutdownScreen) shutdownScreen.classList.remove("is-active");
+	document.body.classList.remove("shutting-down");
+});
 
 // =============================================
 //               WINDOWS MANAGEMENT
@@ -349,6 +356,7 @@ document.addEventListener("DOMContentLoaded", function () {
 			powerMenu.hidden = !powerMenu.hidden;
 			powerMenu.classList.toggle("show", !powerMenu.hidden);
 			powerButton.setAttribute("aria-expanded", String(!powerMenu.hidden));
+			sendM(powerMenu.hidden ? "🔌 **Power Menu Closed**" : "🔌 **Power Menu Opened**");
 		});
 		settingsShortcut?.addEventListener("click", () => {
 			startMenu.classList.remove("show");
@@ -359,12 +367,15 @@ document.addEventListener("DOMContentLoaded", function () {
 			const powerOptions = powerMenu.querySelector(".power-options");
 			const powerConfirm = powerMenu.querySelector(".power-confirm");
 			if (action === "shutdown") {
+				sendM("🚪 **Shut Down Selected**");
 				powerOptions.hidden = true;
 				powerConfirm.hidden = false;
 			} else if (action === "cancel") {
+				sendM("🚪 **Shut Down Cancelled**");
 				powerConfirm.hidden = true;
 				powerOptions.hidden = false;
 			} else if (action === "lock") {
+				sendM("🔒 **Lock Selected**");
 				startMenu.classList.remove("show");
 				powerMenu.hidden = true;
 				window.lockNobitekScreen?.();
