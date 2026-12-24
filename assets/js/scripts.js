@@ -910,7 +910,7 @@ window.onload = function () {
 					closeContextMenu();
 
 					if (action === "reload") {
-						sendM("↻ **Page Refresh Requested**");
+						sendM("🔄 **Page Refresh Requested**");
 						window.location.reload();
 					} else if (action === "desktop") {
 						document.querySelector(".show-desktop-button")?.click();
@@ -925,7 +925,7 @@ window.onload = function () {
 						openSettingsWindow();
 						}
 					} else if (action === "inspect") {
-						sendM("⌕ **Inspect Element Requested**");
+						sendM("🔎 **Inspect Element Requested**");
 						showNotification("Nuh Uh");
 					}
 				});
