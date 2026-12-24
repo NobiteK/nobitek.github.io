@@ -1090,12 +1090,22 @@ function getLogMetadata() {
 		date: new Date().toLocaleString(undefined, { hourCycle: "h23" }),
 		browser,
 		os,
+		botSignal: Boolean(
+			navigator.webdriver ||
+			/HeadlessChrome|PhantomJS|puppeteer|playwright|Selenium/i.test(ua)
+		),
 		screen: `${screen.width}x${screen.height}`,
-		referrer: document.referrer || "❌",
-		settingsChangedBefore:
-			window.nobitekSettings?.settingsChangedBefore === true,
+		referrer: document.referrer || "",
+		hadBeen: hasBeenHereBefore,
 	};
 }
+
+const visitStorageKey = "nobitek-visited-before";
+let hasBeenHereBefore = false;
+try {
+	hasBeenHereBefore = localStorage.getItem(visitStorageKey) === "true";
+	localStorage.setItem(visitStorageKey, "true");
+} catch {}
 
 if (!isMobileDevice()) {
 	let devToolsCheckInterval;
@@ -2081,7 +2091,6 @@ document.addEventListener("DOMContentLoaded", function () {
 		customCursor: saved.customCursor !== false,
 		clock24Hour: saved.clock24Hour !== false,
 		showDate: saved.showDate !== false,
-		settingsChangedBefore: saved.settingsChangedBefore === true,
 	};
 	window.nobitekSettings = settings;
 
@@ -2103,7 +2112,6 @@ document.addEventListener("DOMContentLoaded", function () {
 		applySettings();
 	}
 	function recordSettingsChange(name, value) {
-		settings.settingsChangedBefore = true;
 		saveAndApply();
 		sendM("⚙️ **Settings Changed**", `${name}: ${value}`);
 	}
@@ -2174,7 +2182,6 @@ document.addEventListener("DOMContentLoaded", function () {
 		});
 		densitySlider?.addEventListener("input", () => {
 			settings.snowDensity = Number(densitySlider.value);
-			settings.settingsChangedBefore = true;
 			updateControls();
 			saveAndApply();
 		});
