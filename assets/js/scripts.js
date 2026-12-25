@@ -60,6 +60,12 @@ if (!isMobileDevice()) {
 		if (!cleanName) return;
 		try { localStorage.setItem(nameKey, cleanName); } catch {}
 		window.nobitekUserName = cleanName;
+		form.classList.add("has-saved-profile");
+		if (profileButton) {
+			profileButton.hidden = false;
+			profileButton.textContent = cleanName;
+			profileButton.onclick = () => unlock(cleanName);
+		}
 		const welcome = document.getElementById("start-menu-welcome");
 		if (welcome) welcome.textContent = `Welcome, ${cleanName}.`;
 		overlay.classList.add("is-unlocking");
